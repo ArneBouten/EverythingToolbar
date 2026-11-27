@@ -64,6 +64,8 @@ namespace EverythingToolbar.ViewModels
 
         public void ShowSelectedInEverything() => _commands.ShowSelectedInEverything();
 
+        public void PrepareWindowsContextMenu(SearchResult item) => _commands.PrepareWindowsContextMenu(item);
+
         public List<Rule> LoadCustomActions() => _customActions.Load();
 
         public bool TryRunCustomAction(SearchResult item, string command = "") => _customActions.TryRun(item, command);

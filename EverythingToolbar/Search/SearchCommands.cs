@@ -175,6 +175,8 @@ namespace EverythingToolbar.Search
         public void ShowSelectedWindowsContextMenu(SearchResult? target = null) =>
             Act(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
 
+        public void PrepareWindowsContextMenu(SearchResult item) => _actions.PrepareWindowsContextMenu(item);
+
         public void PreviewSelected(SearchResult? target = null) =>
             Act(target, _actions.Preview, hide: false, clearSelection: false);
 

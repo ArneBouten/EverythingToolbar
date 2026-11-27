@@ -8,6 +8,8 @@ namespace EverythingToolbar.Core.Platform
 
         void ShowWindowsContextMenu(string filePath);
 
+        void PrepareWindowsContextMenu(string filePath);
+
         string? BrowseForFile(string filterLabel, string filterPattern, string? initialDirectory);
     }
 }
