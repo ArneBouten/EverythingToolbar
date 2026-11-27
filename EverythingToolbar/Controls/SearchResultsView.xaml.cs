@@ -430,6 +430,13 @@ namespace EverythingToolbar.Controls
             _dragStart = PointToScreen(Mouse.GetPosition(this));
         }
 
+        private void OnListViewItemMouseEnter(object sender, MouseEventArgs e)
+        {
+            // A right-click usually follows the pointer onto a result, so get the Windows menu ready on the way.
+            if (_viewModel.IsSystemContextMenuDefault && sender is ListViewItem { Content: SearchResult result })
+                _viewModel.PrepareWindowsContextMenu(result);
+        }
+
         private void OnListViewItemMouseMove(object sender, MouseEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed)
