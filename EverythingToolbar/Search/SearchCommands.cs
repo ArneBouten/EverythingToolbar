@@ -173,7 +173,9 @@ namespace EverythingToolbar.Search
             Act(target, _actions.CopyFileNameToClipboard, hide: false, clearSelection: false);
 
         public void ShowSelectedWindowsContextMenu(SearchResult? target = null) =>
-            Act(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false);
+            _controller.RunShellCommand(() =>
+                Act(target, _actions.ShowWindowsContextMenu, hide: false, clearSelection: false)
+            );
 
         public void PrepareWindowsContextMenu(SearchResult item) => _actions.PrepareWindowsContextMenu(item);
 
