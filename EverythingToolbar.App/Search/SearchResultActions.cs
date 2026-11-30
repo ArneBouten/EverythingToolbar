@@ -128,6 +128,11 @@ namespace EverythingToolbar.App.Search
             shellDialogs.ShowWindowsContextMenu(r.FullPathAndFileName);
         }
 
+        public void PrepareWindowsContextMenu(SearchResult r)
+        {
+            shellDialogs.PrepareWindowsContextMenu(r.FullPathAndFileName);
+        }
+
         public void ShowInEverything(SearchResult r)
         {
             launcher.OpenSearchInEverything(searchState, filenameToHighlight: r.FullPathAndFileName);
