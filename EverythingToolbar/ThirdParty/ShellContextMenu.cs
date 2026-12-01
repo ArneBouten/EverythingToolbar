@@ -414,6 +414,43 @@ namespace Peter
         }
         #endregion
 
+        #region Prepare()
+        /// <summary>
+        /// Builds the menu for the files without showing it. Packaged shell extensions run in COM surrogates
+        /// that start on the first menu and exit soon after, so a menu prepared shortly before the user asks for
+        /// one opens much faster.
+        /// </summary>
+        public void Prepare(FileInfo[] files)
+        {
+            IntPtr pMenu = IntPtr.Zero,
+                iContextMenuPtr = IntPtr.Zero;
+
+            try
+            {
+                ReleaseAll();
+                _arrPIDLs = GetPIDLs(files);
+                if (null == _arrPIDLs || null == _oParentFolder)
+                    return;
+
+                if (false == GetContextMenuInterfaces(_oParentFolder, _arrPIDLs, out iContextMenuPtr))
+                    return;
+
+                pMenu = CreatePopupMenu();
+                _oContextMenu!.QueryContextMenu(pMenu, 0, CMD_FIRST, CMD_LAST, CMF.EXPLORE | CMF.NORMAL);
+            }
+            finally
+            {
+                if (pMenu != IntPtr.Zero)
+                    DestroyMenu(pMenu);
+
+                if (iContextMenuPtr != IntPtr.Zero)
+                    Marshal.Release(iContextMenuPtr);
+
+                ReleaseAll();
+            }
+        }
+        #endregion
+
         #region ShowContextMenu()
 
         /// <summary>
