@@ -37,12 +37,14 @@ namespace Peter
     {
         #region Constructor
         private readonly Func<bool> _isLightTheme;
+        private readonly IntPtr _ownerHwnd;
 
         /// <summary>Constructor. <paramref name="isLightTheme"/> supplies the current theme so this
         /// vendored menu can style itself without reaching into the application's DI container.</summary>
-        public ShellContextMenu(Func<bool> isLightTheme)
+        public ShellContextMenu(Func<bool> isLightTheme, IntPtr ownerHwnd = default)
         {
             _isLightTheme = isLightTheme;
+            _ownerHwnd = ownerHwnd;
 
             CreateHandle(new CreateParams());
 
@@ -66,7 +68,7 @@ namespace Peter
         private bool GetContextMenuInterfaces(IShellFolder oParentFolder, IntPtr[] arrPIDLs, out IntPtr ctxMenuPtr)
         {
             var nResult = oParentFolder.GetUIObjectOf(
-                IntPtr.Zero,
+                _ownerHwnd,
                 (uint)arrPIDLs.Length,
                 arrPIDLs,
                 ref IID_IContextMenu,
@@ -132,9 +134,7 @@ namespace Peter
             var invoke = new CMINVOKECOMMANDINFOEX
             {
                 cbSize = cbInvokeCommand,
-                // Commands open their dialogs and, like Copy as path, the clipboard with this window. Without one,
-                // Copy as path fails with E_FAIL: EmptyClipboard leaves no owner, so SetClipboardData is refused.
-                hwnd = GetOwnerWindow(),
+                hwnd = _ownerHwnd != IntPtr.Zero ? _ownerHwnd : GetOwnerWindow(),
                 lpVerb = (IntPtr)(nCmd - CMD_FIRST),
                 lpDirectory = strFolder,
                 lpVerbW = (IntPtr)(nCmd - CMD_FIRST),
