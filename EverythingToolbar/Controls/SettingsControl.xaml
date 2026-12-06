@@ -6,6 +6,13 @@
   xmlns:data="clr-namespace:EverythingToolbar.Core.Data;assembly=EverythingToolbar.Core"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties">
   <StackPanel Orientation="Horizontal">
+    <TextBlock
+      Name="RebuildingNotice"
+      Margin="10 0"
+      VerticalAlignment="Center"
+      Foreground="{DynamicResource TabBarButtonForeground}"
+      Text="{x:Static properties:Resources.RebuildingIndexNotice}"
+      Visibility="Collapsed" />
     <Button
       Padding="10 4 10 4"
       Click="OpenButtonContextMenu"

@@ -15,6 +15,11 @@ namespace EverythingToolbar.Controls
     {
         private static readonly TimeSpan RebuildTimeout = TimeSpan.FromMinutes(3);
 
+        // True while Everything rebuilds its index after Turn on; the search window shows a notice meanwhile.
+        public static bool IsRebuilding { get; private set; }
+
+        public static event EventHandler? IsRebuildingChanged;
+
         // Calls applySort once the sort is set, right away or after Everything has rebuilt its index.
         public static async Task ShowAsync(SettingsControlViewModel viewModel, SortBy sortBy, Action applySort)
         {
@@ -76,7 +81,18 @@ namespace EverythingToolbar.Controls
                 return;
             }
 
-            if (await viewModel.WaitForFastSortAsync(sortBy, RebuildTimeout))
+            bool isFast;
+            SetRebuilding(true);
+            try
+            {
+                isFast = await viewModel.WaitForFastSortAsync(sortBy, RebuildTimeout);
+            }
+            finally
+            {
+                SetRebuilding(false);
+            }
+
+            if (isFast)
             {
                 viewModel.SetSlowSortBy(sortBy);
                 applySort();
@@ -86,6 +102,12 @@ namespace EverythingToolbar.Controls
             await FluentMessageBox
                 .CreateRegular(Resources.MessageBoxSlowSortStillIndexing, Resources.MessageBoxFastSortUnavailableTitle)
                 .ShowDialogAsync();
+        }
+
+        private static void SetRebuilding(bool isRebuilding)
+        {
+            IsRebuilding = isRebuilding;
+            IsRebuildingChanged?.Invoke(null, EventArgs.Empty);
         }
 
         private static string SortName(SortBy sortBy) =>

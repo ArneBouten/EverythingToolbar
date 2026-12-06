@@ -805,7 +805,7 @@
     <value>Cancel</value>
   </data>
   <data name="MessageBoxSlowSort" xml:space="preserve">
-    <value>Fast sorting makes it instant. Everything will use a little more memory.</value>
+    <value>Fast sorting makes it instant. Everything then rebuilds its index once and uses a little more memory.</value>
   </data>
   <data name="MessageBoxSlowSortAnyway" xml:space="preserve">
     <value>Sort anyway</value>
@@ -827,5 +827,8 @@
   </data>
   <data name="SortSlowTooltip" xml:space="preserve">
     <value>Slow: needs fast sorting in Everything</value>
+  </data>
+  <data name="RebuildingIndexNotice" xml:space="preserve">
+    <value>Everything is rebuilding its index…</value>
   </data>
 </root>

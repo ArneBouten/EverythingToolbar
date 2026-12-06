@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,6 +22,18 @@ namespace EverythingToolbar.Controls
             DataContext = _viewModel;
 
             SelectSortType();
+
+            Loaded += (_, _) =>
+            {
+                SlowSortPrompt.IsRebuildingChanged += OnIsRebuildingChanged;
+                OnIsRebuildingChanged(null, EventArgs.Empty);
+            };
+            Unloaded += (_, _) => SlowSortPrompt.IsRebuildingChanged -= OnIsRebuildingChanged;
+        }
+
+        private void OnIsRebuildingChanged(object? sender, EventArgs e)
+        {
+            RebuildingNotice.Visibility = SlowSortPrompt.IsRebuilding ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void OpenSettingsWindow(object sender, RoutedEventArgs e)
