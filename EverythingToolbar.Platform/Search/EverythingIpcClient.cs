@@ -473,6 +473,8 @@ namespace EverythingToolbar.Platform.Search
             return Everything_IsFastSort(everythingSortType);
         }
 
+        public bool GetIsDatabaseLoaded() => Everything_IsDBLoaded();
+
         private abstract class PendingQuery : IDisposable
         {
             private readonly CancellationToken _cancellationToken;
@@ -635,6 +637,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything64.dll")]
         private static extern bool Everything_IsFastSort(uint sortType);
+
+        [DllImport("Everything64.dll")]
+        private static extern bool Everything_IsDBLoaded();
 
         [DllImport("Everything64.dll")]
         private static extern bool Everything_GetResultSize(UInt32 nIndex, out long lpFileSize);

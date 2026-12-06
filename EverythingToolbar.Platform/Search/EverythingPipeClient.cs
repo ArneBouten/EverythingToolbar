@@ -443,6 +443,14 @@ namespace EverythingToolbar.Platform.Search
             }
         }
 
+        public bool GetIsDatabaseLoaded()
+        {
+            lock (_gate)
+            {
+                return TryConnectLocked() && Everything3_IsDBLoaded(_client);
+            }
+        }
+
         [DllImport("Everything3.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr Everything3_ConnectW(string? lpInstanceName);
 
@@ -466,6 +474,9 @@ namespace EverythingToolbar.Platform.Search
 
         [DllImport("Everything3.dll")]
         private static extern bool Everything3_IsPropertyFastSort(IntPtr client, uint propertyId);
+
+        [DllImport("Everything3.dll")]
+        private static extern bool Everything3_IsDBLoaded(IntPtr client);
 
         [DllImport("Everything3.dll")]
         private static extern IntPtr Everything3_CreateSearchState();

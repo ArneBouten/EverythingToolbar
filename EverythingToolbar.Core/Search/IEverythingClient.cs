@@ -37,5 +37,8 @@ namespace EverythingToolbar.Core.Search
         void IncrementRunCount(string path);
 
         bool GetIsFastSort(SortBy sortBy, bool descending);
+
+        // False while Everything (re)builds its database.
+        bool GetIsDatabaseLoaded();
     }
 }

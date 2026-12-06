@@ -118,7 +118,8 @@ namespace EverythingToolbar.ViewModels
             var deadline = DateTime.UtcNow + timeout;
             while (DateTime.UtcNow < deadline)
             {
-                if (await Task.Run(() => IsFastSort(sortBy)))
+                // Everything reports fast sorting shortly before its database has finished loading.
+                if (await Task.Run(() => IsFastSort(sortBy) && _everythingClient.GetIsDatabaseLoaded()))
                     return true;
 
                 await Task.Delay(500);

@@ -157,5 +157,7 @@ namespace EverythingToolbar.Platform.Search
         public void IncrementRunCount(string path) => Active.IncrementRunCount(path);
 
         public bool GetIsFastSort(SortBy sortBy, bool descending) => Active.GetIsFastSort(sortBy, descending);
+
+        public bool GetIsDatabaseLoaded() => Active.GetIsDatabaseLoaded();
     }
 }
