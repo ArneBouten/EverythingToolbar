@@ -1,7 +1,10 @@
-﻿using System.Windows;
+﻿using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Core.Data;
 using EverythingToolbar.Settings;
 using EverythingToolbar.ViewModels;
 
@@ -30,16 +33,31 @@ namespace EverythingToolbar.Controls
         private void OnSortByMenuOpened(object sender, RoutedEventArgs e)
         {
             SelectSortType();
+            _ = MarkSlowSortsAsync();
         }
 
         private void OnSortByClicked(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuItem selectedItem)
+            if (sender is not MenuItem { Tag: SortBy sortBy })
                 return;
 
-            int selectedIndex = SortByMenu.Items.IndexOf(selectedItem);
-
-            if (!_viewModel.TrySetSortBy(selectedIndex))
+            if (_viewModel.TrySetSortBy((int)sortBy))
+            {
+                _viewModel.SearchState.UseSettingsSortKey();
+            }
+            else if (SettingsControlViewModel.SlowSorts.Contains(sortBy))
+            {
+                _ = SlowSortPrompt.ShowAsync(
+                    _viewModel,
+                    sortBy,
+                    () =>
+                    {
+                        _viewModel.SearchState.UseSettingsSortKey();
+                        SelectSortType();
+                    }
+                );
+            }
+            else
             {
                 FluentMessageBox
                     .CreateRegular(
@@ -48,12 +66,27 @@ namespace EverythingToolbar.Controls
                     )
                     .ShowDialogAsync();
             }
-            else
-            {
-                _viewModel.SearchState.UseSettingsSortKey();
-            }
 
             SelectSortType();
+        }
+
+        // Asks Everything off the UI thread, since a running search holds the connection.
+        private async Task MarkSlowSortsAsync()
+        {
+            var slowItems = SortByMenu
+                .Items.OfType<MenuItem>()
+                .Where(item => item.Tag is SortBy sortBy && SettingsControlViewModel.SlowSorts.Contains(sortBy))
+                .ToList();
+
+            foreach (var item in slowItems)
+            {
+                var sortBy = (SortBy)item.Tag;
+                bool isSlow = !await Task.Run(() => _viewModel.IsFastSort(sortBy));
+
+                item.ToolTip = isSlow ? Properties.Resources.SortSlowTooltip : null;
+                if (item.Header is Panel header && header.Children.Count > 1)
+                    header.Children[1].Visibility = isSlow ? Visibility.Visible : Visibility.Collapsed;
+            }
         }
 
         private void OnSortAscendingClicked(object sender, RoutedEventArgs e)
@@ -80,8 +113,11 @@ namespace EverythingToolbar.Controls
                     menuItem.IsChecked = false;
             }
 
-            if (SortByMenu.Items[(int)searchState.EffectiveSortBy] is MenuItem sortByMenuItem)
-                sortByMenuItem.IsChecked = true;
+            foreach (var menuItem in SortByMenu.Items.OfType<MenuItem>())
+            {
+                if (menuItem.Tag is SortBy sortBy && sortBy == searchState.EffectiveSortBy)
+                    menuItem.IsChecked = true;
+            }
 
             if (searchState.EffectiveIsSortDescending)
                 SortDescendingMenuItem.IsChecked = true;

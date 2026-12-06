@@ -376,8 +376,18 @@ namespace EverythingToolbar.Controls
             bool isCurrent = _searchState.EffectiveSortBy == column.SortBy;
             bool descending = isCurrent ? !_searchState.EffectiveIsSortDescending : column.DescendingFirst;
 
-            if (!isCurrent && !_settingsViewModel.TrySetSortBy((int)column.SortBy))
+            if (!isCurrent && !_settingsViewModel.IsFastSort(column.SortBy))
             {
+                if (SettingsControlViewModel.SlowSorts.Contains(column.SortBy))
+                {
+                    _ = SlowSortPrompt.ShowAsync(
+                        _settingsViewModel,
+                        column.SortBy,
+                        () => ApplySort(column, descending)
+                    );
+                    return;
+                }
+
                 FluentMessageBox
                     .CreateRegular(
                         Resources.MessageBoxFastSortUnavailable,
@@ -387,6 +397,11 @@ namespace EverythingToolbar.Controls
                 return;
             }
 
+            ApplySort(column, descending);
+        }
+
+        private void ApplySort(DetailsColumn column, bool descending)
+        {
             _searchState.UseSettingsSortKey();
             _searchState.UseSettingsSortDirection();
             _settings.SortBy = (int)column.SortBy;

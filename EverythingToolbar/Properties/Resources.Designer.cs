@@ -474,6 +474,15 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string MessageBoxCancel {
+            get {
+                return ResourceManager.GetString("MessageBoxCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Do you want to copy the exception content to clipboard?.
         /// </summary>
         public static string MessageBoxCopyException {
@@ -659,6 +668,69 @@ namespace EverythingToolbar.Properties {
         public static string MessageBoxSelectFiltersCsvTitle {
             get {
                 return ResourceManager.GetString("MessageBoxSelectFiltersCsvTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fast sorting makes it instant. Everything will use a little more memory..
+        /// </summary>
+        public static string MessageBoxSlowSort {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sort anyway.
+        /// </summary>
+        public static string MessageBoxSlowSortAnyway {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortAnyway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on "Index {0}" and "Fast {0} sort" in Everything under Tools &gt; Options &gt; Indexes..
+        /// </summary>
+        public static string MessageBoxSlowSortManual {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortManual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About {0:N0} MB more memory for {1:N0} files and folders.
+        /// </summary>
+        public static string MessageBoxSlowSortMemory {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortMemory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything is still rebuilding its index. Choose the sort again once it is done..
+        /// </summary>
+        public static string MessageBoxSlowSortStillIndexing {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortStillIndexing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} sorts slowly.
+        /// </summary>
+        public static string MessageBoxSlowSortTitle {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on.
+        /// </summary>
+        public static string MessageBoxSlowSortTurnOn {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortTurnOn", resourceCulture);
             }
         }
         
@@ -1918,6 +1990,15 @@ namespace EverythingToolbar.Properties {
         public static string SortDescending {
             get {
                 return ResourceManager.GetString("SortDescending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slow: needs fast sorting in Everything.
+        /// </summary>
+        public static string SortSlowTooltip {
+            get {
+                return ResourceManager.GetString("SortSlowTooltip", resourceCulture);
             }
         }
         

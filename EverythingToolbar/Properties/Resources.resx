@@ -801,4 +801,31 @@
   <data name="SettingsResults" xml:space="preserve">
     <value>Results</value>
   </data>
+  <data name="MessageBoxCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MessageBoxSlowSort" xml:space="preserve">
+    <value>Fast sorting makes it instant. Everything will use a little more memory.</value>
+  </data>
+  <data name="MessageBoxSlowSortAnyway" xml:space="preserve">
+    <value>Sort anyway</value>
+  </data>
+  <data name="MessageBoxSlowSortManual" xml:space="preserve">
+    <value>Turn on "Index {0}" and "Fast {0} sort" in Everything under Tools &gt; Options &gt; Indexes.</value>
+  </data>
+  <data name="MessageBoxSlowSortMemory" xml:space="preserve">
+    <value>About {0:N0} MB more memory for {1:N0} files and folders</value>
+  </data>
+  <data name="MessageBoxSlowSortStillIndexing" xml:space="preserve">
+    <value>Everything is still rebuilding its index. Choose the sort again once it is done.</value>
+  </data>
+  <data name="MessageBoxSlowSortTitle" xml:space="preserve">
+    <value>{0} sorts slowly</value>
+  </data>
+  <data name="MessageBoxSlowSortTurnOn" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="SortSlowTooltip" xml:space="preserve">
+    <value>Slow: needs fast sorting in Everything</value>
+  </data>
 </root>
