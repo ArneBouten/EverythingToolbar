@@ -97,7 +97,8 @@ namespace EverythingToolbar.ViewModels
             var args = "";
             if (!string.IsNullOrEmpty(Settings.InstanceName))
                 args += "-instance \"" + Settings.InstanceName + "\" ";
-            args += $"-config-value index_{property}=1 -config-value fast_{property}_sort=1 -reindex";
+            // -startup keeps Everything's window hidden; the settings still apply.
+            args += $"-startup -config-value index_{property}=1 -config-value fast_{property}_sort=1 -reindex";
 
             try
             {
