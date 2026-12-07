@@ -206,14 +206,18 @@ namespace EverythingToolbar.Services
         private bool IsShellDialog(IntPtr hwnd)
         {
             // Walk the owner chain: matches dialogs owned by SearchWindow as well as Windows 11's unowned
-            // OperationStatusWindow in our process (and any confirmation/error dialogs owned by it).
+            // OperationStatusWindow in our process (and any confirmation/error dialogs owned by it). Properties
+            // opens a modeless property sheet owned by the shell's StubWindow32, also in our process.
             for (var current = hwnd; current != IntPtr.Zero; current = NativeMethods.GetWindowOwner(current))
             {
                 if (current == WindowHandle)
                     return true;
 
                 NativeMethods.GetWindowThreadProcessId(current, out var pid);
-                if (pid == Environment.ProcessId && NativeMethods.GetWindowClassName(current) == "OperationStatusWindow")
+                if (
+                    pid == Environment.ProcessId
+                    && NativeMethods.GetWindowClassName(current) is "OperationStatusWindow" or "StubWindow32"
+                )
                     return true;
             }
 
