@@ -29,6 +29,9 @@ namespace EverythingToolbar.Services
         private bool _temporaryPopupMode;
         private DateTime _lastHideStart = DateTime.MinValue;
         private HWINEVENTHOOK _foregroundHook;
+
+        // Created once and never released: Windows can still deliver an event that was queued before
+        // UnhookWinEvent, and a delegate the GC has collected by then makes that call fail fast.
         private WINEVENTPROC? _foregroundHookCallback;
 
         private Func<bool>? _toolbarBoxIsFocused;
@@ -229,7 +232,7 @@ namespace EverythingToolbar.Services
             if (!_foregroundHook.IsNull)
                 return;
 
-            _foregroundHookCallback = (_, _, _, _, _, _, _) => OnForegroundChanged();
+            _foregroundHookCallback ??= OnForegroundEvent;
             _foregroundHook = PInvoke.SetWinEventHook(
                 EventSystemForeground,
                 EventSystemForeground,
@@ -248,7 +251,23 @@ namespace EverythingToolbar.Services
 
             PInvoke.UnhookWinEvent(_foregroundHook);
             _foregroundHook = default;
-            _foregroundHookCallback = null;
+        }
+
+        private void OnForegroundEvent(
+            HWINEVENTHOOK hook,
+            uint winEvent,
+            HWND hwnd,
+            int idObject,
+            int idChild,
+            uint idEventThread,
+            uint eventTime
+        )
+        {
+            // An event queued before the hook was removed, or for an earlier hook.
+            if (_foregroundHook.IsNull || hook != _foregroundHook)
+                return;
+
+            OnForegroundChanged();
         }
 
         private void OnForegroundChanged()
