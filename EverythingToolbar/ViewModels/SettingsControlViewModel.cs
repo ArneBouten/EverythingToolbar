@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Core.Platform;
@@ -66,20 +65,6 @@ namespace EverythingToolbar.ViewModels
         public void SetSortDescending(bool descending) => Settings.IsSortDescending = descending;
 
         public void TogglePreviewPane() => Settings.IsPreviewPaneEnabled = !Settings.IsPreviewPaneEnabled;
-
-        public Task<int> CountIndexedItemsAsync()
-        {
-            var query = new SearchQuery("", SortBy.Name, false, false, false, false, false);
-            return _everythingClient.QueryCountAsync(query, 1, CancellationToken.None);
-        }
-
-        // Extra memory Everything needs for the property's index plus its fast-sort index.
-        public static long EstimateFastSortBytes(SortBy sortBy, int itemCount)
-        {
-            int valueBytes = sortBy == SortBy.Attributes ? 4 : 8;
-            const int sortIndexBytes = 4;
-            return (long)itemCount * (valueBytes + sortIndexBytes);
-        }
 
         // Turns on "Index <property>" and "Fast <property> sort"; the rebuild applies them right away.
         public bool TryStartTurningOnFastSort(SortBy sortBy)

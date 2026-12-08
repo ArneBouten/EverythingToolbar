@@ -1,10 +1,7 @@
 using System;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Media;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.ViewModels;
-using Button = System.Windows.Controls.Button;
 using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
 using Resources = EverythingToolbar.Properties.Resources;
 
@@ -48,26 +45,6 @@ namespace EverythingToolbar.Controls
             );
             messageBox.PrimaryButtonText = Resources.MessageBoxSlowSortTurnOn;
             messageBox.CloseButtonText = Resources.MessageBoxCancel;
-
-            var itemCount = viewModel.CountIndexedItemsAsync();
-            messageBox.Loaded += async (_, _) =>
-            {
-                int count;
-                try
-                {
-                    count = await itemCount;
-                }
-                catch (Exception)
-                {
-                    return;
-                }
-
-                if (count > 0 && FindButton(messageBox, messageBox.PrimaryButtonText) is { } turnOnButton)
-                {
-                    long megabytes = SettingsControlViewModel.EstimateFastSortBytes(sortBy, count) / 1_000_000;
-                    turnOnButton.ToolTip = string.Format(Resources.MessageBoxSlowSortMemory, megabytes, count);
-                }
-            };
 
             if (await messageBox.ShowDialogAsync() == MessageBoxResult.Primary)
                 await TurnOnFastSortAsync(viewModel, sortBy, applySort);
@@ -128,20 +105,5 @@ namespace EverythingToolbar.Controls
                 SortBy.Attributes => Resources.SortByAttributes,
                 _ => sortBy.ToString(),
             };
-
-        private static Button? FindButton(DependencyObject parent, string text)
-        {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-            {
-                var child = VisualTreeHelper.GetChild(parent, i);
-                if (child is Button { Content: string content } button && content == text)
-                    return button;
-
-                if (FindButton(child, text) is { } found)
-                    return found;
-            }
-
-            return null;
-        }
     }
 }

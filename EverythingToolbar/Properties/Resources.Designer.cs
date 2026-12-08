@@ -672,7 +672,7 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fast sorting makes it instant. Everything then rebuilds its index once and uses a little more memory..
+        ///   Looks up a localized string similar to Fast sorting makes it instant. Everything will rebuild its index once and use a little more memory..
         /// </summary>
         public static string MessageBoxSlowSort {
             get {
@@ -686,15 +686,6 @@ namespace EverythingToolbar.Properties {
         public static string MessageBoxSlowSortManual {
             get {
                 return ResourceManager.GetString("MessageBoxSlowSortManual", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to About {0:N0} MB more memory for {1:N0} files and folders.
-        /// </summary>
-        public static string MessageBoxSlowSortMemory {
-            get {
-                return ResourceManager.GetString("MessageBoxSlowSortMemory", resourceCulture);
             }
         }
         
