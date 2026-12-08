@@ -76,7 +76,7 @@
             Header="{x:Static properties:Resources.SortByDateRun}"
             IsCheckable="True"
             Tag="{x:Static data:SortBy.DateRun}" />
-          <Separator />
+          <Separator Name="SlowSortsSeparator" />
           <MenuItem
             Click="OnSortByClicked"
             IsCheckable="True"

@@ -91,15 +91,20 @@ namespace EverythingToolbar.Controls
                 .Where(item => item.Tag is SortBy sortBy && SettingsControlViewModel.SlowSorts.Contains(sortBy))
                 .ToList();
 
+            bool anySlow = false;
             foreach (var item in slowItems)
             {
                 var sortBy = (SortBy)item.Tag;
                 bool isSlow = !await Task.Run(() => _viewModel.IsFastSort(sortBy));
+                if (isSlow)
+                    anySlow = true;
 
                 item.ToolTip = isSlow ? Properties.Resources.SortSlowTooltip : null;
                 if (item.Header is Panel header && header.Children.Count > 1)
                     header.Children[1].Visibility = isSlow ? Visibility.Visible : Visibility.Collapsed;
             }
+
+            SlowSortsSeparator.Visibility = anySlow ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void OnSortAscendingClicked(object sender, RoutedEventArgs e)

@@ -45,6 +45,7 @@ namespace EverythingToolbar.Controls
             );
             messageBox.PrimaryButtonText = Resources.MessageBoxSlowSortTurnOn;
             messageBox.CloseButtonText = Resources.MessageBoxCancel;
+            messageBox.IsSecondaryButtonEnabled = false;
 
             if (await messageBox.ShowDialogAsync() == MessageBoxResult.Primary)
                 await TurnOnFastSortAsync(viewModel, sortBy, applySort);
