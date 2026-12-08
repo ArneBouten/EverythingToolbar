@@ -11,15 +11,27 @@ namespace EverythingToolbar.Controls
     public static class SlowSortPrompt
     {
         private static readonly TimeSpan RebuildTimeout = TimeSpan.FromMinutes(3);
+        private static int _rebuildingCount;
 
         // True while Everything rebuilds its index after Turn on; the search window shows a notice meanwhile.
-        public static bool IsRebuilding { get; private set; }
+        public static bool IsRebuilding => _rebuildingCount > 0;
 
         public static event EventHandler? IsRebuildingChanged;
 
         // Calls applySort once fast sorting is ready after Everything has rebuilt its index.
         public static async Task ShowAsync(SettingsControlViewModel viewModel, SortBy sortBy, Action applySort)
         {
+            if (IsRebuilding)
+            {
+                await FluentMessageBox
+                    .CreateRegular(
+                        Resources.MessageBoxSlowSortStillIndexing,
+                        Resources.MessageBoxFastSortUnavailableTitle
+                    )
+                    .ShowDialogAsync();
+                return;
+            }
+
             if (!viewModel.IsEverythingRunning)
             {
                 await FluentMessageBox
@@ -32,7 +44,7 @@ namespace EverythingToolbar.Controls
             {
                 await FluentMessageBox
                     .CreateRegular(
-                        string.Format(Resources.MessageBoxSlowSortManual, SortName(sortBy).ToLower()),
+                        string.Format(Resources.MessageBoxSlowSortManual, SortName(sortBy)),
                         Resources.MessageBoxFastSortUnavailableTitle
                     )
                     .ShowDialogAsync();
@@ -61,7 +73,7 @@ namespace EverythingToolbar.Controls
             {
                 await FluentMessageBox
                     .CreateRegular(
-                        string.Format(Resources.MessageBoxSlowSortManual, SortName(sortBy).ToLower()),
+                        string.Format(Resources.MessageBoxSlowSortManual, SortName(sortBy)),
                         Resources.MessageBoxFastSortUnavailableTitle
                     )
                     .ShowDialogAsync();
@@ -69,7 +81,7 @@ namespace EverythingToolbar.Controls
             }
 
             bool isFast;
-            SetRebuilding(true);
+            BeginRebuilding();
             viewModel.ShowWindow();
             try
             {
@@ -77,7 +89,7 @@ namespace EverythingToolbar.Controls
             }
             finally
             {
-                SetRebuilding(false);
+                EndRebuilding();
             }
 
             if (isFast)
@@ -92,10 +104,19 @@ namespace EverythingToolbar.Controls
                 .ShowDialogAsync();
         }
 
-        private static void SetRebuilding(bool isRebuilding)
+        private static void BeginRebuilding()
         {
-            IsRebuilding = isRebuilding;
-            IsRebuildingChanged?.Invoke(null, EventArgs.Empty);
+            _rebuildingCount++;
+            if (_rebuildingCount == 1)
+                IsRebuildingChanged?.Invoke(null, EventArgs.Empty);
+        }
+
+        private static void EndRebuilding()
+        {
+            if (_rebuildingCount > 0)
+                _rebuildingCount--;
+            if (_rebuildingCount == 0)
+                IsRebuildingChanged?.Invoke(null, EventArgs.Empty);
         }
 
         private static string SortName(SortBy sortBy) =>

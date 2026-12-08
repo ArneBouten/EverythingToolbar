@@ -16,6 +16,8 @@ namespace EverythingToolbar.Controls
         private readonly SettingsControlViewModel _viewModel =
             Ioc.Default.GetRequiredService<SettingsControlViewModel>();
 
+        private int _slowSortCheckGeneration;
+
         public SettingsControl()
         {
             InitializeComponent();
@@ -86,21 +88,27 @@ namespace EverythingToolbar.Controls
         // Asks Everything off the UI thread, since a running search holds the connection.
         private async Task MarkSlowSortsAsync()
         {
+            int generation = ++_slowSortCheckGeneration;
             var slowItems = SortByMenu
                 .Items.OfType<MenuItem>()
                 .Where(item => item.Tag is SortBy sortBy && SettingsControlViewModel.SlowSorts.Contains(sortBy))
                 .ToList();
 
+            var statuses = await Task.Run(() =>
+                slowItems.Select(item => !_viewModel.IsFastSort((SortBy)item.Tag)).ToArray()
+            );
+            if (generation != _slowSortCheckGeneration)
+                return;
+
             bool anySlow = false;
-            foreach (var item in slowItems)
+            for (int i = 0; i < slowItems.Count; i++)
             {
-                var sortBy = (SortBy)item.Tag;
-                bool isSlow = !await Task.Run(() => _viewModel.IsFastSort(sortBy));
+                bool isSlow = statuses[i];
                 if (isSlow)
                     anySlow = true;
 
-                item.ToolTip = isSlow ? Properties.Resources.SortSlowTooltip : null;
-                if (item.Header is Panel header && header.Children.Count > 1)
+                slowItems[i].ToolTip = isSlow ? Properties.Resources.SortSlowTooltip : null;
+                if (slowItems[i].Header is Panel header && header.Children.Count > 1)
                     header.Children[1].Visibility = isSlow ? Visibility.Visible : Visibility.Collapsed;
             }
 

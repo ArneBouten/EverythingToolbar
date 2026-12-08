@@ -8,10 +8,13 @@
   <StackPanel Orientation="Horizontal">
     <TextBlock
       Name="RebuildingNotice"
+      MaxWidth="220"
       Margin="10 0"
       VerticalAlignment="Center"
       Foreground="{DynamicResource TabBarButtonForeground}"
       Text="{x:Static properties:Resources.RebuildingIndexNotice}"
+      TextTrimming="CharacterEllipsis"
+      ToolTip="{x:Static properties:Resources.RebuildingIndexNotice}"
       Visibility="Collapsed" />
     <Button
       Padding="10 4 10 4"

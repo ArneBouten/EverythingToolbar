@@ -104,7 +104,19 @@ namespace EverythingToolbar.ViewModels
             while (DateTime.UtcNow < deadline)
             {
                 // Everything reports fast sorting shortly before its database has finished loading.
-                if (await Task.Run(() => IsFastSort(sortBy) && _everythingClient.GetIsDatabaseLoaded()))
+                bool ready = await Task.Run(() =>
+                {
+                    try
+                    {
+                        return IsFastSort(sortBy) && _everythingClient.GetIsDatabaseLoaded();
+                    }
+                    catch (Exception e)
+                    {
+                        Logger.Debug(e, "Waiting for Everything fast sort failed transiently.");
+                        return false;
+                    }
+                });
+                if (ready)
                     return true;
 
                 await Task.Delay(500);
