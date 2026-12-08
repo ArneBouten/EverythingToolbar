@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -81,7 +82,7 @@ namespace EverythingToolbar.ViewModels
 
             var args = "";
             if (!string.IsNullOrEmpty(Settings.InstanceName))
-                args += "-instance \"" + Settings.InstanceName + "\" ";
+                args += "-instance " + QuoteArgument(Settings.InstanceName) + " ";
             // -startup keeps Everything's window hidden; the settings still apply.
             args += $"-startup -config-value index_{property}=1 -config-value fast_{property}_sort=1 -reindex";
 
@@ -100,8 +101,8 @@ namespace EverythingToolbar.ViewModels
 
         public async Task<bool> WaitForFastSortAsync(SortBy sortBy, TimeSpan timeout)
         {
-            var deadline = DateTime.UtcNow + timeout;
-            while (DateTime.UtcNow < deadline)
+            var elapsed = Stopwatch.StartNew();
+            while (elapsed.Elapsed < timeout)
             {
                 // Everything reports fast sorting shortly before its database has finished loading.
                 bool ready = await Task.Run(() =>
@@ -123,6 +124,13 @@ namespace EverythingToolbar.ViewModels
             }
 
             return false;
+        }
+
+        private static string QuoteArgument(string value)
+        {
+            // Escape embedded quotes and trailing backslashes per Windows command-line parsing rules.
+            var escaped = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+            return "\"" + escaped + "\"";
         }
     }
 }

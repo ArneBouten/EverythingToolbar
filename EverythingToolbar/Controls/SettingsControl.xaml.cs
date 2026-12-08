@@ -67,6 +67,7 @@ namespace EverythingToolbar.Controls
                     sortBy,
                     () =>
                     {
+                        _viewModel.TrySetSortBy((int)sortBy);
                         _viewModel.SearchState.UseSettingsSortKey();
                         SelectSortType();
                     }
@@ -93,10 +94,18 @@ namespace EverythingToolbar.Controls
                 .Items.OfType<MenuItem>()
                 .Where(item => item.Tag is SortBy sortBy && SettingsControlViewModel.SlowSorts.Contains(sortBy))
                 .ToList();
+            var sortBys = slowItems.Select(item => (SortBy)item.Tag).ToArray();
 
-            var statuses = await Task.Run(() =>
-                slowItems.Select(item => !_viewModel.IsFastSort((SortBy)item.Tag)).ToArray()
-            );
+            bool[] statuses;
+            try
+            {
+                statuses = await Task.Run(() => sortBys.Select(sortBy => !_viewModel.IsFastSort(sortBy)).ToArray());
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
             if (generation != _slowSortCheckGeneration)
                 return;
 
