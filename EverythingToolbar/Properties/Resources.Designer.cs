@@ -681,15 +681,6 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sort anyway.
-        /// </summary>
-        public static string MessageBoxSlowSortAnyway {
-            get {
-                return ResourceManager.GetString("MessageBoxSlowSortAnyway", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Turn on "Index {0}" and "Fast {0} sort" in Everything under Tools &gt; Options &gt; Indexes..
         /// </summary>
         public static string MessageBoxSlowSortManual {
@@ -704,6 +695,15 @@ namespace EverythingToolbar.Properties {
         public static string MessageBoxSlowSortMemory {
             get {
                 return ResourceManager.GetString("MessageBoxSlowSortMemory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything isn&apos;t running. Start Everything first, then try again..
+        /// </summary>
+        public static string MessageBoxSlowSortNotRunning {
+            get {
+                return ResourceManager.GetString("MessageBoxSlowSortNotRunning", resourceCulture);
             }
         }
         

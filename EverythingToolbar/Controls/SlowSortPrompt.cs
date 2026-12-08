@@ -10,7 +10,7 @@ using Resources = EverythingToolbar.Properties.Resources;
 
 namespace EverythingToolbar.Controls
 {
-    // Asks what to do when a sort that Everything does slowly is chosen: turn on fast sorting, sort anyway or cancel.
+    // Asks whether to turn on fast sorting when a slow sort is chosen, or explains how when automatic toggling is unavailable.
     public static class SlowSortPrompt
     {
         private static readonly TimeSpan RebuildTimeout = TimeSpan.FromMinutes(3);
@@ -20,17 +20,34 @@ namespace EverythingToolbar.Controls
 
         public static event EventHandler? IsRebuildingChanged;
 
-        // Calls applySort once the sort is set, right away or after Everything has rebuilt its index.
+        // Calls applySort once fast sorting is ready after Everything has rebuilt its index.
         public static async Task ShowAsync(SettingsControlViewModel viewModel, SortBy sortBy, Action applySort)
         {
+            if (!viewModel.IsEverythingRunning)
+            {
+                await FluentMessageBox
+                    .CreateRegular(Resources.MessageBoxSlowSortNotRunning, Resources.MessageBoxFastSortUnavailableTitle)
+                    .ShowDialogAsync();
+                return;
+            }
+
+            if (!viewModel.CanTurnOnFastSort)
+            {
+                await FluentMessageBox
+                    .CreateRegular(
+                        string.Format(Resources.MessageBoxSlowSortManual, SortName(sortBy).ToLower()),
+                        Resources.MessageBoxFastSortUnavailableTitle
+                    )
+                    .ShowDialogAsync();
+                return;
+            }
+
             var messageBox = FluentMessageBox.CreateRegular(
                 Resources.MessageBoxSlowSort,
                 string.Format(Resources.MessageBoxSlowSortTitle, SortName(sortBy))
             );
             messageBox.PrimaryButtonText = Resources.MessageBoxSlowSortTurnOn;
-            messageBox.SecondaryButtonText = Resources.MessageBoxSlowSortAnyway;
             messageBox.CloseButtonText = Resources.MessageBoxCancel;
-            messageBox.IsSecondaryButtonEnabled = true;
 
             var itemCount = viewModel.CountIndexedItemsAsync();
             messageBox.Loaded += async (_, _) =>
@@ -52,16 +69,8 @@ namespace EverythingToolbar.Controls
                 }
             };
 
-            switch (await messageBox.ShowDialogAsync())
-            {
-                case MessageBoxResult.Primary:
-                    await TurnOnFastSortAsync(viewModel, sortBy, applySort);
-                    break;
-                case MessageBoxResult.Secondary:
-                    viewModel.SetSlowSortBy(sortBy);
-                    applySort();
-                    break;
-            }
+            if (await messageBox.ShowDialogAsync() == MessageBoxResult.Primary)
+                await TurnOnFastSortAsync(viewModel, sortBy, applySort);
         }
 
         private static async Task TurnOnFastSortAsync(
@@ -83,6 +92,7 @@ namespace EverythingToolbar.Controls
 
             bool isFast;
             SetRebuilding(true);
+            viewModel.ShowWindow();
             try
             {
                 isFast = await viewModel.WaitForFastSortAsync(sortBy, RebuildTimeout);
@@ -94,7 +104,7 @@ namespace EverythingToolbar.Controls
 
             if (isFast)
             {
-                viewModel.SetSlowSortBy(sortBy);
+                viewModel.TrySetSortBy((int)sortBy);
                 applySort();
                 return;
             }

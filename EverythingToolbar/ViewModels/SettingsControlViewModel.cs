@@ -26,6 +26,7 @@ namespace EverythingToolbar.ViewModels
 
         public ISettings Settings { get; }
         public SearchState SearchState => _searchState;
+        public bool IsEverythingRunning => _everythingClient.GetEverythingVersion().Major > 0;
         public bool IsEverything15Supported => _everythingClient.GetEverythingVersion().Minor >= 5;
 
         // Everything 1.5 takes ini settings on its command line.
@@ -46,6 +47,8 @@ namespace EverythingToolbar.ViewModels
             _searchState = searchState;
         }
 
+        public void ShowWindow() => _controller.Show();
+
         public void HideWindow() => _controller.Hide();
 
         public bool IsFastSort(SortBy sortBy) =>
@@ -59,9 +62,6 @@ namespace EverythingToolbar.ViewModels
             Settings.SortBy = index;
             return true;
         }
-
-        // Sorts by a property even though Everything sorts it slowly.
-        public void SetSlowSortBy(SortBy sortBy) => Settings.SortBy = (int)sortBy;
 
         public void SetSortDescending(bool descending) => Settings.IsSortDescending = descending;
 
